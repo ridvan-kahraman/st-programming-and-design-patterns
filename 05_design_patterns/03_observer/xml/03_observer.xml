@@ -1,0 +1,692 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP21" creationDateTime="1970-01-01T00:00:00" />
+  <contentHeader name="03_observer.project" modificationDateTime="1970-01-01T00:00:00">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation />
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous />
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="PLCWinNT">
+        <resource name="Application">
+          <task name="MainTask" interval="PT0.02S" priority="1">
+            <pouInstance name="PRG_Main" typeName="">
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+              </documentation>
+            </pouInstance>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/tasksettings" handleUnknown="implementation">
+                <TaskSettings KindOfTask="Cyclic" Interval="t#20ms" WithinSPSTimeSlicing="true">
+                  <Watchdog Enabled="false" TimeUnit="ms" Sensitivity="1" />
+                </TaskSettings>
+              </data>
+              <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                <ObjectId>f7cd9031-b6aa-48ec-9aae-cc8dca604965</ObjectId>
+              </data>
+            </addData>
+          </task>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/interface" handleUnknown="implementation">
+              <Interface name="I_AlarmObserver" ObjectId="fb83a5a8-a5d5-4c93-af8a-46335530c182">
+                <Methods>
+                  <Method name="OnAlarm" ObjectId="4bef1a5b-d332-464b-970e-e4d7d356619e">
+                    <interface>
+                      <inputVars>
+                        <variable name="i_uiAlarm">
+                          <type>
+                            <UINT />
+                          </type>
+                          <documentation>
+                            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Number</xhtml>
+                          </documentation>
+                        </variable>
+                        <variable name="i_xActive">
+                          <type>
+                            <BOOL />
+                          </type>
+                          <documentation>
+                            <xhtml xmlns="http://www.w3.org/1999/xhtml"> TRUE = Raised, FALSE = Cleared</xhtml>
+                          </documentation>
+                        </variable>
+                      </inputVars>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Called By The Publisher On Every Alarm Change</xhtml>
+                      </documentation>
+                    </interface>
+                    <addData />
+                  </Method>
+                </Methods>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Receiver Of Alarm Events</xhtml>
+                </documentation>
+                <addData />
+              </Interface>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_AlarmPublisher" pouType="functionBlock">
+                <interface>
+                  <inputVars>
+                    <variable name="i_axAlarms">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="8" />
+                          <baseType>
+                            <BOOL />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Conditions</xhtml>
+                      </documentation>
+                    </variable>
+                  </inputVars>
+                  <outputVars>
+                    <variable name="o_uiSubscribers">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Registered Observers</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <localVars>
+                    <variable name="l_aiObservers">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="4" />
+                          <baseType>
+                            <derived name="I_AlarmObserver" />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Registered Observers</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="l_axLast">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="8" />
+                          <baseType>
+                            <BOOL />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Conditions Of The Previous Cycle</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="l_uiAlarm">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Loop Index</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="l_uiObserver">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Observer Loop Index</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Detects Alarm Changes And Notifies Every Subscriber</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+FOR l_uiAlarm := 1 TO 8 DO
+
+	IF i_axAlarms[l_uiAlarm] &lt;&gt; l_axLast[l_uiAlarm] THEN
+
+		// The Publisher Only Knows The Interface, Not Who Listens
+		FOR l_uiObserver := 1 TO o_uiSubscribers DO
+
+			l_aiObservers[l_uiObserver].OnAlarm(i_uiAlarm := l_uiAlarm, i_xActive := i_axAlarms[l_uiAlarm]);
+
+		END_FOR
+
+		l_axLast[l_uiAlarm] := i_axAlarms[l_uiAlarm];
+
+	END_IF
+
+END_FOR
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Subscribe" ObjectId="29ca59df-d7a5-4569-8bb9-ba8e7172cffb">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <inputVars>
+                          <variable name="i_iObserver">
+                            <type>
+                              <derived name="I_AlarmObserver" />
+                            </type>
+                            <documentation>
+                              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Observer To Register</xhtml>
+                            </documentation>
+                          </variable>
+                        </inputVars>
+                        <localVars>
+                          <variable name="l_uiIndex">
+                            <type>
+                              <UINT />
+                            </type>
+                            <documentation>
+                              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Loop Index</xhtml>
+                            </documentation>
+                          </variable>
+                        </localVars>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Register An Observer, FALSE If The List Is Full</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+Subscribe := FALSE;
+
+IF i_iObserver = 0 THEN
+
+	RETURN;
+
+END_IF
+
+// Registering Twice Is Ignored
+FOR l_uiIndex := 1 TO o_uiSubscribers DO
+
+	IF l_aiObservers[l_uiIndex] = i_iObserver THEN
+
+		Subscribe := TRUE;
+		RETURN;
+
+	END_IF
+
+END_FOR
+
+IF o_uiSubscribers &lt; 4 THEN
+
+	o_uiSubscribers					:= o_uiSubscribers + 1;
+	l_aiObservers[o_uiSubscribers]	:= i_iObserver;
+	Subscribe						:= TRUE;
+
+END_IF
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Unsubscribe" ObjectId="a4431db8-6b3e-4286-b345-f1700ef32976">
+                      <interface>
+                        <inputVars>
+                          <variable name="i_iObserver">
+                            <type>
+                              <derived name="I_AlarmObserver" />
+                            </type>
+                            <documentation>
+                              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Observer To Remove</xhtml>
+                            </documentation>
+                          </variable>
+                        </inputVars>
+                        <localVars>
+                          <variable name="l_uiIndex">
+                            <type>
+                              <UINT />
+                            </type>
+                            <documentation>
+                              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Loop Index</xhtml>
+                            </documentation>
+                          </variable>
+                        </localVars>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Remove An Observer From The List</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+FOR l_uiIndex := 1 TO o_uiSubscribers DO
+
+	IF l_aiObservers[l_uiIndex] = i_iObserver THEN
+
+		// Move The Last Entry Into The Free Place
+		l_aiObservers[l_uiIndex]		:= l_aiObservers[o_uiSubscribers];
+		l_aiObservers[o_uiSubscribers]	:= 0;
+		o_uiSubscribers					:= o_uiSubscribers - 1;
+		RETURN;
+
+	END_IF
+
+END_FOR
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>0a8605e9-babb-4977-9603-8b64fb12fd6f</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_HornObserver" pouType="functionBlock">
+                <interface>
+                  <outputVars>
+                    <variable name="o_xHorn">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Horn Output</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_uiActive">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Active Alarms Seen</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
+                      <Inheritance>
+                        <Implements>I_AlarmObserver</Implements>
+                      </Inheritance>
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Sounds The Horn While Alarms Are Active</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Updated Only Through OnAlarm
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="OnAlarm" ObjectId="1ec54770-68ae-4e02-b7d4-1c68e79bfd5e">
+                      <interface>
+                        <inputVars>
+                          <variable name="i_uiAlarm">
+                            <type>
+                              <UINT />
+                            </type>
+                            <documentation>
+                              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Number</xhtml>
+                            </documentation>
+                          </variable>
+                          <variable name="i_xActive">
+                            <type>
+                              <BOOL />
+                            </type>
+                            <documentation>
+                              <xhtml xmlns="http://www.w3.org/1999/xhtml"> TRUE = Raised, FALSE = Cleared</xhtml>
+                            </documentation>
+                          </variable>
+                        </inputVars>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Count Active Alarms And Drive The Horn</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+IF i_xActive THEN
+
+	o_uiActive := o_uiActive + 1;
+
+ELSIF o_uiActive &gt; 0 THEN
+
+	o_uiActive := o_uiActive - 1;
+
+END_IF
+
+o_xHorn := o_uiActive &gt; 0;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>6141d522-2796-4ec2-8a8e-39aa5c6d1031</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_EventLogObserver" pouType="functionBlock">
+                <interface>
+                  <outputVars>
+                    <variable name="o_asEvents">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="5" />
+                          <baseType>
+                            <string length="30" />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Newest Event First</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_udiTotal">
+                      <type>
+                        <UDINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Events Logged Since Start</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <localVars>
+                    <variable name="l_uiIndex">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Loop Index</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
+                      <Inheritance>
+                        <Implements>I_AlarmObserver</Implements>
+                      </Inheritance>
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Keeps The Last Five Alarm Events</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Updated Only Through OnAlarm
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="OnAlarm" ObjectId="c78def4a-3c77-4a65-9bb0-0dff7f1cee84">
+                      <interface>
+                        <inputVars>
+                          <variable name="i_uiAlarm">
+                            <type>
+                              <UINT />
+                            </type>
+                            <documentation>
+                              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Number</xhtml>
+                            </documentation>
+                          </variable>
+                          <variable name="i_xActive">
+                            <type>
+                              <BOOL />
+                            </type>
+                            <documentation>
+                              <xhtml xmlns="http://www.w3.org/1999/xhtml"> TRUE = Raised, FALSE = Cleared</xhtml>
+                            </documentation>
+                          </variable>
+                        </inputVars>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Add One Line To The Event Log</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Shift The Older Events Down
+FOR l_uiIndex := 5 TO 2 BY -1 DO
+
+	o_asEvents[l_uiIndex] := o_asEvents[l_uiIndex - 1];
+
+END_FOR
+
+IF i_xActive THEN
+
+	o_asEvents[1] := CONCAT('Alarm ', CONCAT(UINT_TO_STRING(i_uiAlarm), ' Raised'));
+
+ELSE
+
+	o_asEvents[1] := CONCAT('Alarm ', CONCAT(UINT_TO_STRING(i_uiAlarm), ' Cleared'));
+
+END_IF
+
+o_udiTotal := o_udiTotal + 1;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>5a6e5178-acef-40fc-aa45-c4b1fd945221</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="PRG_Main" pouType="program">
+                <interface>
+                  <localVars>
+                    <variable name="fbPublisher">
+                      <type>
+                        <derived name="FB_AlarmPublisher" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Source</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="fbHorn">
+                      <type>
+                        <derived name="FB_HornObserver" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Horn</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="fbEventLog">
+                      <type>
+                        <derived name="FB_EventLogObserver" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Event Log</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="axAlarms">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="8" />
+                          <baseType>
+                            <BOOL />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Conditions</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xInitDone">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Observers Registered</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xLogEnabled">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <initialValue>
+                        <simpleValue value="TRUE" />
+                      </initialValue>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Event Log Subscribed</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xLogSubscribed">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Event Log Registration State</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Main Program</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Register Once At Start
+IF NOT xInitDone THEN
+
+	fbPublisher.Subscribe(i_iObserver := fbHorn);
+	xInitDone := TRUE;
+
+END_IF
+
+// Observers Can Join Or Leave At Runtime
+IF xLogEnabled AND NOT xLogSubscribed THEN
+
+	xLogSubscribed := fbPublisher.Subscribe(i_iObserver := fbEventLog);
+
+ELSIF NOT xLogEnabled AND xLogSubscribed THEN
+
+	fbPublisher.Unsubscribe(i_iObserver := fbEventLog);
+	xLogSubscribed := FALSE;
+
+END_IF
+
+fbPublisher(i_axAlarms := axAlarms);
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>3d11cb32-b9dc-4284-b062-5a8beb5cd1ce</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/libraries" handleUnknown="implementation">
+              <Libraries>
+                <Library Name="#IoStandard" Namespace="IoStandard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="true" DefaultResolution="IoStandard, 3.5.17.0 (System)" />
+                <Library Name="#3SLicense" Namespace="_3S_LICENSE" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="3SLicense, 0.0.0.0 (CODESYS)" ResolverGuid="97c3b452-d9fa-4ac2-9d0c-3d420aa6d95b" />
+                <Library Name="#CAA Device Diagnosis" Namespace="DED" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="CAA Device Diagnosis, 3.5.21.0 (CAA Technical Workgroup)" />
+                <Library Name="#BreakpointLogging" Namespace="BPLog" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="Breakpoint Logging Functions, * (3S - Smart Software Solutions GmbH)" />
+                <Library Name="Standard, 3.5.18.0 (System)" Namespace="Standard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="false" LinkAllContent="false" />
+                <PlaceholderRedirections>
+                  <PlaceholderRedirection Placeholder="Standard" Redirection="Standard, 3.5.18.0 (System)" />
+                </PlaceholderRedirections>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>99074d67-4886-41df-8eda-fc4269194780</ObjectId>
+                  </data>
+                </addData>
+              </Libraries>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+              <ObjectId>26f81cb7-7a7b-4e0d-b781-333c7c0256f9</ObjectId>
+            </data>
+          </addData>
+        </resource>
+        <addData>
+          <data name="Device" handleUnknown="discard">
+            <Device xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="">
+              <DeviceType>
+                <DeviceIdentification>
+                  <Type>4096</Type>
+                  <Id>0000 0001</Id>
+                  <Version>3.5.21.40</Version>
+                </DeviceIdentification>
+                <Connector moduleType="256" interface="Common.PCI" connectorId="0">
+                  <HostParameterSet />
+                </Connector>
+                <Connector moduleType="769" interface="SafetyInterface" connectorId="1">
+                  <HostParameterSet />
+                </Connector>
+                <DeviceParameterSet />
+              </DeviceType>
+            </Device>
+          </data>
+          <data name="configurations" handleUnknown="discard">
+            <configurations />
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>bbacccaf-1d09-4dbe-ab71-de6f83225660</ObjectId>
+          </data>
+        </addData>
+      </configuration>
+    </configurations>
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/projectstructure" handleUnknown="discard">
+      <ProjectStructure>
+        <Object Name="PLCWinNT" ObjectId="bbacccaf-1d09-4dbe-ab71-de6f83225660">
+          <Object Name="Application" ObjectId="26f81cb7-7a7b-4e0d-b781-333c7c0256f9">
+            <Object Name="I_AlarmObserver" ObjectId="fb83a5a8-a5d5-4c93-af8a-46335530c182">
+              <Object Name="OnAlarm" ObjectId="4bef1a5b-d332-464b-970e-e4d7d356619e" />
+            </Object>
+            <Object Name="Library Manager" ObjectId="99074d67-4886-41df-8eda-fc4269194780" />
+            <Object Name="MainTask" ObjectId="f7cd9031-b6aa-48ec-9aae-cc8dca604965" />
+            <Object Name="FB_AlarmPublisher" ObjectId="0a8605e9-babb-4977-9603-8b64fb12fd6f">
+              <Object Name="Subscribe" ObjectId="29ca59df-d7a5-4569-8bb9-ba8e7172cffb" />
+              <Object Name="Unsubscribe" ObjectId="a4431db8-6b3e-4286-b345-f1700ef32976" />
+            </Object>
+            <Object Name="FB_HornObserver" ObjectId="6141d522-2796-4ec2-8a8e-39aa5c6d1031">
+              <Object Name="OnAlarm" ObjectId="1ec54770-68ae-4e02-b7d4-1c68e79bfd5e" />
+            </Object>
+            <Object Name="FB_EventLogObserver" ObjectId="5a6e5178-acef-40fc-aa45-c4b1fd945221">
+              <Object Name="OnAlarm" ObjectId="c78def4a-3c77-4a65-9bb0-0dff7f1cee84" />
+            </Object>
+            <Object Name="PRG_Main" ObjectId="3d11cb32-b9dc-4284-b062-5a8beb5cd1ce" />
+          </Object>
+        </Object>
+      </ProjectStructure>
+    </data>
+  </addData>
+</project>

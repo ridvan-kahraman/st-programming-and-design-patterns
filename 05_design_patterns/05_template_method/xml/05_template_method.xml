@@ -1,0 +1,830 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP21" creationDateTime="1970-01-01T00:00:00" />
+  <contentHeader name="05_template_method.project" modificationDateTime="1970-01-01T00:00:00">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation />
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous />
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="PLCWinNT">
+        <resource name="Application">
+          <task name="MainTask" interval="PT0.02S" priority="1">
+            <pouInstance name="PRG_Main" typeName="">
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+              </documentation>
+            </pouInstance>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/tasksettings" handleUnknown="implementation">
+                <TaskSettings KindOfTask="Cyclic" Interval="t#20ms" WithinSPSTimeSlicing="true">
+                  <Watchdog Enabled="false" TimeUnit="ms" Sensitivity="1" />
+                </TaskSettings>
+              </data>
+              <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                <ObjectId>e9252f60-30b2-40e9-9462-93da10e63ebd</ObjectId>
+              </data>
+            </addData>
+          </task>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/datatype" handleUnknown="implementation">
+              <dataType name="EN_CleaningStep">
+                <baseType>
+                  <enum>
+                    <values>
+                      <value name="Idle" value="0" />
+                      <value name="PreRinse" value="1" />
+                      <value name="Wash" value="2" />
+                      <value name="FinalRinse" value="3" />
+                      <value name="Done" value="4" />
+                    </values>
+                  </enum>
+                </baseType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/enumvaluedocumentation" handleUnknown="implementation">
+                    <EnumValueDocumentation>
+                      <EnumValue>
+                        <Name>Idle</Name>
+                        <Documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Waiting For Start</xhtml>
+                        </Documentation>
+                      </EnumValue>
+                      <EnumValue>
+                        <Name>PreRinse</Name>
+                        <Documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Water Rinse</xhtml>
+                        </Documentation>
+                      </EnumValue>
+                      <EnumValue>
+                        <Name>Wash</Name>
+                        <Documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Detergent Wash</xhtml>
+                        </Documentation>
+                      </EnumValue>
+                      <EnumValue>
+                        <Name>FinalRinse</Name>
+                        <Documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Clean Water Rinse</xhtml>
+                        </Documentation>
+                      </EnumValue>
+                      <EnumValue>
+                        <Name>Done</Name>
+                        <Documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Cycle Finished</xhtml>
+                        </Documentation>
+                      </EnumValue>
+                    </EnumValueDocumentation>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                    <Attributes>
+                      <Attribute Name="qualified_only" Value="" />
+                      <Attribute Name="strict" Value="" />
+                    </Attributes>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>276bba1a-8d72-4924-a4b9-68948e077c25</ObjectId>
+                  </data>
+                </addData>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Steps Of A Cleaning Cycle</xhtml>
+                </documentation>
+              </dataType>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_CleaningCycle" pouType="functionBlock">
+                <interface>
+                  <inputVars>
+                    <variable name="i_xStart">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Start The Cycle (Rising Edge)</xhtml>
+                      </documentation>
+                    </variable>
+                  </inputVars>
+                  <outputVars>
+                    <variable name="o_eStep">
+                      <type>
+                        <derived name="EN_CleaningStep" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Active Step</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_xBusy">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Cycle Running</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <localVars>
+                    <variable name="l_rtStart">
+                      <type>
+                        <derived name="R_TRIG" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Start Edge</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                      <AccessModifiers Abstract="true" />
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Fixed Cleaning Order, Steps Filled In By Derived FBs</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// The Template: The Order Of The Steps Is Fixed Here For Every Cleaning Type
+l_rtStart(CLK := i_xStart);
+
+CASE o_eStep OF
+
+	EN_CleaningStep.Idle, EN_CleaningStep.Done:
+
+		IF l_rtStart.Q THEN
+
+			o_eStep := EN_CleaningStep.PreRinse;
+
+		END_IF
+
+	EN_CleaningStep.PreRinse:
+
+		IF THIS^.PreRinse() THEN
+
+			o_eStep := EN_CleaningStep.Wash;
+
+		END_IF
+
+	EN_CleaningStep.Wash:
+
+		IF THIS^.Wash() THEN
+
+			o_eStep := EN_CleaningStep.FinalRinse;
+
+		END_IF
+
+	EN_CleaningStep.FinalRinse:
+
+		IF THIS^.FinalRinse() THEN
+
+			StopAll();
+			o_eStep := EN_CleaningStep.Done;
+
+		END_IF
+
+END_CASE
+
+o_xBusy := (o_eStep &lt;&gt; EN_CleaningStep.Idle) AND (o_eStep &lt;&gt; EN_CleaningStep.Done);
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="PreRinse" ObjectId="7674eab3-b5b4-4cd5-80d9-da4a8c7496de">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <addData>
+                          <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                            <AccessModifiers Abstract="true" />
+                          </data>
+                        </addData>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Run The Pre Rinse, TRUE When Finished</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Wash" ObjectId="7e1c393d-93e4-4957-ba46-0c3c01fccb4a">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <addData>
+                          <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                            <AccessModifiers Abstract="true" />
+                          </data>
+                        </addData>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Run The Wash, TRUE When Finished</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="FinalRinse" ObjectId="9745a1d2-d738-4aad-a973-b5493e1e2790">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <addData>
+                          <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                            <AccessModifiers Abstract="true" />
+                          </data>
+                        </addData>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Run The Final Rinse, TRUE When Finished</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="StopAll" ObjectId="1e951b3d-7fde-4bfd-baf8-e6e389547032">
+                      <interface>
+                        <addData>
+                          <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                            <AccessModifiers Abstract="true" />
+                          </data>
+                        </addData>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Switch Off All Outputs At The End</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>d548e517-99d1-46d4-82e0-830f7fa9f5bf</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_TankCleaning" pouType="functionBlock">
+                <interface>
+                  <outputVars>
+                    <variable name="o_xWaterValve">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Water Valve To Spray Ball</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_xDetergentPump">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Detergent Dosing Pump</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_xDrainValve">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Tank Drain Valve</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <localVars>
+                    <variable name="l_tonStep">
+                      <type>
+                        <derived name="TON" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Step Timer</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
+                      <Inheritance>
+                        <Extends>FB_CleaningCycle</Extends>
+                      </Inheritance>
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Tank Cleaning With Spray Ball</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Run The Template Of The Base FB
+SUPER^();
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="PreRinse" ObjectId="29ce7917-4f3f-462c-9c33-669200f78e03">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Spray Water With Open Drain For 1 s</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xWaterValve	:= TRUE;
+o_xDrainValve	:= TRUE;
+l_tonStep(IN := TRUE, PT := T#1S);
+PreRinse		:= l_tonStep.Q;
+
+IF PreRinse THEN
+
+	l_tonStep(IN := FALSE);
+
+END_IF
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Wash" ObjectId="83a3b5dc-4dcf-4e2d-8172-978913fe7bc2">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Spray Detergent With Closed Drain For 2 s</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xDrainValve		:= FALSE;
+o_xDetergentPump	:= TRUE;
+l_tonStep(IN := TRUE, PT := T#2S);
+Wash				:= l_tonStep.Q;
+
+IF Wash THEN
+
+	o_xDetergentPump := FALSE;
+	l_tonStep(IN := FALSE);
+
+END_IF
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="FinalRinse" ObjectId="5a91a261-8929-42ba-91e0-6177cd4209e8">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Spray Water With Open Drain For 1 s</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xDrainValve	:= TRUE;
+l_tonStep(IN := TRUE, PT := T#1S);
+FinalRinse		:= l_tonStep.Q;
+
+IF FinalRinse THEN
+
+	l_tonStep(IN := FALSE);
+
+END_IF
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="StopAll" ObjectId="6ec94376-ee02-472a-bc47-c8c8bd1f9311">
+                      <interface>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Close All Valves</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xWaterValve		:= FALSE;
+o_xDetergentPump	:= FALSE;
+o_xDrainValve		:= FALSE;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>ca49a1d6-db36-4417-9f7d-3581e7f80855</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_PipeCleaning" pouType="functionBlock">
+                <interface>
+                  <inputVars>
+                    <variable name="i_rTemperature">
+                      <type>
+                        <REAL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Cleaning Liquid Temperature (Degrees C)</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="i_rWashTemp">
+                      <type>
+                        <REAL />
+                      </type>
+                      <initialValue>
+                        <simpleValue value="70" />
+                      </initialValue>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Temperature Needed For The Wash (Degrees C)</xhtml>
+                      </documentation>
+                    </variable>
+                  </inputVars>
+                  <outputVars>
+                    <variable name="o_xCirculationPump">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Circulation Pump</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_xHeater">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Liquid Heater</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_xFlushValve">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Fresh Water Flush Valve</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <localVars>
+                    <variable name="l_tonStep">
+                      <type>
+                        <derived name="TON" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Step Timer</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
+                      <Inheritance>
+                        <Extends>FB_CleaningCycle</Extends>
+                      </Inheritance>
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Pipe Cleaning By Circulation</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Run The Template Of The Base FB
+SUPER^();
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="PreRinse" ObjectId="13902596-c68a-4c84-a26a-0bb972c1e66d">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Flush The Pipes With Fresh Water For 1 s</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xFlushValve	:= TRUE;
+l_tonStep(IN := TRUE, PT := T#1S);
+PreRinse		:= l_tonStep.Q;
+
+IF PreRinse THEN
+
+	o_xFlushValve := FALSE;
+	l_tonStep(IN := FALSE);
+
+END_IF
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Wash" ObjectId="b45ead6c-e678-40de-82f5-44d5a908cff9">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Circulate Hot Detergent: Heat Up, Then Hold 2 s</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xCirculationPump	:= TRUE;
+o_xHeater			:= i_rTemperature &lt; i_rWashTemp;
+
+// Hold Time Counts While Within 5 Degrees C Of The Wash Temperature
+l_tonStep(IN := i_rTemperature &gt;= i_rWashTemp - 5, PT := T#2S);
+Wash := l_tonStep.Q;
+
+IF Wash THEN
+
+	o_xHeater := FALSE;
+	l_tonStep(IN := FALSE);
+
+END_IF
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="FinalRinse" ObjectId="99350006-688e-4440-b21d-82b4d91e73be">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Flush With Fresh Water While Circulating For 1 s</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xFlushValve	:= TRUE;
+l_tonStep(IN := TRUE, PT := T#1S);
+FinalRinse		:= l_tonStep.Q;
+
+IF FinalRinse THEN
+
+	l_tonStep(IN := FALSE);
+
+END_IF
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="StopAll" ObjectId="0212926e-6f6c-48ac-b01f-921e488c6790">
+                      <interface>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Stop Pump, Heater And Flush</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xCirculationPump	:= FALSE;
+o_xHeater			:= FALSE;
+o_xFlushValve		:= FALSE;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>2bb24b90-3b0b-4905-8fc7-35c7f4133eb3</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="PRG_Main" pouType="program">
+                <interface>
+                  <localVars>
+                    <variable name="fbTankCleaning">
+                      <type>
+                        <derived name="FB_TankCleaning" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Cleaning Of Tank T100</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="fbPipeCleaning">
+                      <type>
+                        <derived name="FB_PipeCleaning" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Cleaning Of The Fill Line</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xStartTank">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Start Tank Cleaning</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xStartPipe">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Start Pipe Cleaning</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="rLiquidTemp">
+                      <type>
+                        <REAL />
+                      </type>
+                      <initialValue>
+                        <simpleValue value="20" />
+                      </initialValue>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Simulated Cleaning Liquid Temperature (Degrees C)</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Main Program</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+fbTankCleaning(i_xStart := xStartTank);
+fbPipeCleaning(i_xStart := xStartPipe, i_rTemperature := rLiquidTemp);
+
+// Simple Plant Model For The Heater
+IF fbPipeCleaning.o_xHeater THEN
+
+	rLiquidTemp := rLiquidTemp + 2;
+
+ELSIF rLiquidTemp &gt; 20 THEN
+
+	rLiquidTemp := rLiquidTemp - 0.05;
+
+END_IF
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>17d9baf6-3fd0-4fe3-be4c-351d02725b78</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/libraries" handleUnknown="implementation">
+              <Libraries>
+                <Library Name="#IoStandard" Namespace="IoStandard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="true" DefaultResolution="IoStandard, 3.5.17.0 (System)" />
+                <Library Name="#3SLicense" Namespace="_3S_LICENSE" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="3SLicense, 0.0.0.0 (CODESYS)" ResolverGuid="97c3b452-d9fa-4ac2-9d0c-3d420aa6d95b" />
+                <Library Name="#CAA Device Diagnosis" Namespace="DED" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="CAA Device Diagnosis, 3.5.21.0 (CAA Technical Workgroup)" />
+                <Library Name="#BreakpointLogging" Namespace="BPLog" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="Breakpoint Logging Functions, * (3S - Smart Software Solutions GmbH)" />
+                <Library Name="Standard, 3.5.18.0 (System)" Namespace="Standard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="false" LinkAllContent="false" />
+                <PlaceholderRedirections>
+                  <PlaceholderRedirection Placeholder="Standard" Redirection="Standard, 3.5.18.0 (System)" />
+                </PlaceholderRedirections>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>99074d67-4886-41df-8eda-fc4269194780</ObjectId>
+                  </data>
+                </addData>
+              </Libraries>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+              <ObjectId>26f81cb7-7a7b-4e0d-b781-333c7c0256f9</ObjectId>
+            </data>
+          </addData>
+        </resource>
+        <addData>
+          <data name="Device" handleUnknown="discard">
+            <Device xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="">
+              <DeviceType>
+                <DeviceIdentification>
+                  <Type>4096</Type>
+                  <Id>0000 0001</Id>
+                  <Version>3.5.21.40</Version>
+                </DeviceIdentification>
+                <Connector moduleType="256" interface="Common.PCI" connectorId="0">
+                  <HostParameterSet />
+                </Connector>
+                <Connector moduleType="769" interface="SafetyInterface" connectorId="1">
+                  <HostParameterSet />
+                </Connector>
+                <DeviceParameterSet />
+              </DeviceType>
+            </Device>
+          </data>
+          <data name="configurations" handleUnknown="discard">
+            <configurations />
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>bbacccaf-1d09-4dbe-ab71-de6f83225660</ObjectId>
+          </data>
+        </addData>
+      </configuration>
+    </configurations>
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/projectstructure" handleUnknown="discard">
+      <ProjectStructure>
+        <Object Name="PLCWinNT" ObjectId="bbacccaf-1d09-4dbe-ab71-de6f83225660">
+          <Object Name="Application" ObjectId="26f81cb7-7a7b-4e0d-b781-333c7c0256f9">
+            <Object Name="EN_CleaningStep" ObjectId="276bba1a-8d72-4924-a4b9-68948e077c25" />
+            <Object Name="FB_CleaningCycle" ObjectId="d548e517-99d1-46d4-82e0-830f7fa9f5bf">
+              <Object Name="PreRinse" ObjectId="7674eab3-b5b4-4cd5-80d9-da4a8c7496de" />
+              <Object Name="Wash" ObjectId="7e1c393d-93e4-4957-ba46-0c3c01fccb4a" />
+              <Object Name="FinalRinse" ObjectId="9745a1d2-d738-4aad-a973-b5493e1e2790" />
+              <Object Name="StopAll" ObjectId="1e951b3d-7fde-4bfd-baf8-e6e389547032" />
+            </Object>
+            <Object Name="Library Manager" ObjectId="99074d67-4886-41df-8eda-fc4269194780" />
+            <Object Name="MainTask" ObjectId="e9252f60-30b2-40e9-9462-93da10e63ebd" />
+            <Object Name="FB_TankCleaning" ObjectId="ca49a1d6-db36-4417-9f7d-3581e7f80855">
+              <Object Name="PreRinse" ObjectId="29ce7917-4f3f-462c-9c33-669200f78e03" />
+              <Object Name="Wash" ObjectId="83a3b5dc-4dcf-4e2d-8172-978913fe7bc2" />
+              <Object Name="FinalRinse" ObjectId="5a91a261-8929-42ba-91e0-6177cd4209e8" />
+              <Object Name="StopAll" ObjectId="6ec94376-ee02-472a-bc47-c8c8bd1f9311" />
+            </Object>
+            <Object Name="FB_PipeCleaning" ObjectId="2bb24b90-3b0b-4905-8fc7-35c7f4133eb3">
+              <Object Name="PreRinse" ObjectId="13902596-c68a-4c84-a26a-0bb972c1e66d" />
+              <Object Name="Wash" ObjectId="b45ead6c-e678-40de-82f5-44d5a908cff9" />
+              <Object Name="FinalRinse" ObjectId="99350006-688e-4440-b21d-82b4d91e73be" />
+              <Object Name="StopAll" ObjectId="0212926e-6f6c-48ac-b01f-921e488c6790" />
+            </Object>
+            <Object Name="PRG_Main" ObjectId="17d9baf6-3fd0-4fe3-be4c-351d02725b78" />
+          </Object>
+        </Object>
+      </ProjectStructure>
+    </data>
+  </addData>
+</project>

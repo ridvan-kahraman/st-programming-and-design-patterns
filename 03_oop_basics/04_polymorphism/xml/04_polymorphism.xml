@@ -1,0 +1,693 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP21" creationDateTime="1970-01-01T00:00:00" />
+  <contentHeader name="04_polymorphism.project" modificationDateTime="1970-01-01T00:00:00">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation />
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous />
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="PLCWinNT">
+        <resource name="Application">
+          <task name="MainTask" interval="PT0.02S" priority="1">
+            <pouInstance name="PRG_Main" typeName="">
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+              </documentation>
+            </pouInstance>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/tasksettings" handleUnknown="implementation">
+                <TaskSettings KindOfTask="Cyclic" Interval="t#20ms" WithinSPSTimeSlicing="true">
+                  <Watchdog Enabled="false" TimeUnit="ms" Sensitivity="1" />
+                </TaskSettings>
+              </data>
+              <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                <ObjectId>73f87014-da5b-4359-91fe-d0dc9f719f71</ObjectId>
+              </data>
+            </addData>
+          </task>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_Actuator" pouType="functionBlock">
+                <interface>
+                  <outputVars>
+                    <variable name="o_xActive">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Actuator Is Active</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_udiCommands">
+                      <type>
+                        <UDINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Number Of Activate Commands</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                      <AccessModifiers Abstract="true" />
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Abstract Actuator Base</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Nothing Cyclic: The Behaviour Lives In The Methods
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Activate" ObjectId="3c49169f-6316-4da3-919c-d12140bcc2ea">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <addData>
+                          <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                            <AccessModifiers Abstract="true" />
+                          </data>
+                        </addData>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Activate The Actuator (Each Derived FB Decides How)</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Deactivate" ObjectId="7cf54bec-c9b5-4909-8bd3-19bb86a11b90">
+                      <interface>
+                        <addData>
+                          <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                            <AccessModifiers Abstract="true" />
+                          </data>
+                        </addData>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Deactivate The Actuator</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Toggle" ObjectId="e48b8411-5c7e-4002-8e68-7ddbef13857f">
+                      <interface>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Switch The State, Same Code For Every Actuator</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Late Binding: THIS^ Calls The Activate Or Deactivate Of The Real FB
+IF o_xActive THEN
+
+	THIS^.Deactivate();
+
+ELSE
+
+	THIS^.Activate();
+
+END_IF
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>88cfdd50-5690-4ae2-9f25-4d832bcf91ab</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_Valve" pouType="functionBlock">
+                <interface>
+                  <outputVars>
+                    <variable name="o_xOpenCoil">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Solenoid Coil Output</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
+                      <Inheritance>
+                        <Extends>FB_Actuator</Extends>
+                      </Inheritance>
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> On Off Valve</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Activate" ObjectId="5a6878ca-e662-45bc-8d90-7e8110829197">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Open The Valve</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xOpenCoil		:= TRUE;
+o_xActive		:= TRUE;
+o_udiCommands	:= o_udiCommands + 1;
+Activate		:= TRUE;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Deactivate" ObjectId="617f44ea-a3bf-4ad2-ba08-6c472fbb78b2">
+                      <interface>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Close The Valve</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xOpenCoil	:= FALSE;
+o_xActive	:= FALSE;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>e4dd896d-af83-4479-ae7f-aa0124d83f87</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_Pump" pouType="functionBlock">
+                <interface>
+                  <inputVars>
+                    <variable name="i_rSpeed">
+                      <type>
+                        <REAL />
+                      </type>
+                      <initialValue>
+                        <simpleValue value="80" />
+                      </initialValue>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Speed When Active (%)</xhtml>
+                      </documentation>
+                    </variable>
+                  </inputVars>
+                  <outputVars>
+                    <variable name="o_rSpeedReference">
+                      <type>
+                        <REAL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Speed Reference To The Drive (%)</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
+                      <Inheritance>
+                        <Extends>FB_Actuator</Extends>
+                      </Inheritance>
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Speed Controlled Pump</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Activate" ObjectId="16d3afab-6388-456e-992c-747b48f7d01d">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Start The Pump At Its Set Speed</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_rSpeedReference	:= i_rSpeed;
+o_xActive			:= TRUE;
+o_udiCommands		:= o_udiCommands + 1;
+Activate			:= TRUE;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Deactivate" ObjectId="2a7b6c25-1621-457a-bec5-844af4522bcd">
+                      <interface>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Stop The Pump</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_rSpeedReference	:= 0;
+o_xActive			:= FALSE;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>ed1e8885-7adc-4fab-ac70-cf901961d73b</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_Heater" pouType="functionBlock">
+                <interface>
+                  <inputVars>
+                    <variable name="i_xWaterPresent">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Heater Is Covered With Water</xhtml>
+                      </documentation>
+                    </variable>
+                  </inputVars>
+                  <outputVars>
+                    <variable name="o_xContactor">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Heater Contactor</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
+                      <Inheritance>
+                        <Extends>FB_Actuator</Extends>
+                      </Inheritance>
+                    </data>
+                  </addData>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Tank Heater With Water Interlock</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Drop Out If The Water Level Falls While Heating
+IF NOT i_xWaterPresent THEN
+
+	Deactivate();
+
+END_IF
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Activate" ObjectId="7876759d-d6e8-4352-90c5-7e279de4e6b6">
+                      <interface>
+                        <returnType>
+                          <BOOL />
+                        </returnType>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Switch On Only When Covered With Water</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_udiCommands := o_udiCommands + 1;
+
+IF i_xWaterPresent THEN
+
+	o_xContactor	:= TRUE;
+	o_xActive		:= TRUE;
+
+END_IF
+
+Activate := o_xActive;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+                    <Method name="Deactivate" ObjectId="028b3895-53ff-45e5-9065-a9a71dd58e7a">
+                      <interface>
+                        <documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Switch Off The Heater</xhtml>
+                        </documentation>
+                      </interface>
+                      <body>
+                        <ST>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml">
+o_xContactor	:= FALSE;
+o_xActive		:= FALSE;
+</xhtml>
+                        </ST>
+                      </body>
+                      <addData />
+                    </Method>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>d65dcd6d-a6d3-4fc5-ac6b-5519d514334a</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="PRG_Main" pouType="program">
+                <interface>
+                  <localVars>
+                    <variable name="fbV101">
+                      <type>
+                        <derived name="FB_Valve" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Inlet Valve V101</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="fbP101">
+                      <type>
+                        <derived name="FB_Pump" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Feed Pump P101</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="fbE101">
+                      <type>
+                        <derived name="FB_Heater" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Tank Heater E101</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xWaterPresent">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Heater Covered With Water</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="apActuators">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="3" />
+                          <baseType>
+                            <pointer>
+                              <baseType>
+                                <derived name="FB_Actuator" />
+                              </baseType>
+                            </pointer>
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Every Actuator Seen As The Base Type</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="uiIndex">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Loop Index</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="uiAccepted">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Actuators That Accepted Activate</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xAllOn">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Activate All</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xAllOff">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Deactivate All</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xToggleValve">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Toggle V101</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="rtAllOn">
+                      <type>
+                        <derived name="R_TRIG" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Edge Of Activate All</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="rtAllOff">
+                      <type>
+                        <derived name="R_TRIG" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Edge Of Deactivate All</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="rtToggleValve">
+                      <type>
+                        <derived name="R_TRIG" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Edge Of Toggle V101</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Main Program</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// One List, Three Different FB Types
+apActuators[1] := ADR(fbV101);
+apActuators[2] := ADR(fbP101);
+apActuators[3] := ADR(fbE101);
+
+rtAllOn(CLK := xAllOn);
+rtAllOff(CLK := xAllOff);
+rtToggleValve(CLK := xToggleValve);
+
+// Same Call For Every Element, Each FB Runs Its Own Activate
+IF rtAllOn.Q THEN
+
+	uiAccepted := 0;
+
+	FOR uiIndex := 1 TO 3 DO
+
+		IF apActuators[uiIndex]^.Activate() THEN
+
+			uiAccepted := uiAccepted + 1;
+
+		END_IF
+
+	END_FOR
+
+END_IF
+
+IF rtAllOff.Q THEN
+
+	FOR uiIndex := 1 TO 3 DO
+
+		apActuators[uiIndex]^.Deactivate();
+
+	END_FOR
+
+END_IF
+
+IF rtToggleValve.Q THEN
+
+	fbV101.Toggle();
+
+END_IF
+
+fbV101();
+fbP101();
+fbE101(i_xWaterPresent := xWaterPresent);
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>6fc64540-cf40-4592-b266-9ce9ddf56d06</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/libraries" handleUnknown="implementation">
+              <Libraries>
+                <Library Name="#IoStandard" Namespace="IoStandard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="true" DefaultResolution="IoStandard, 3.5.17.0 (System)" />
+                <Library Name="#3SLicense" Namespace="_3S_LICENSE" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="3SLicense, 0.0.0.0 (CODESYS)" ResolverGuid="97c3b452-d9fa-4ac2-9d0c-3d420aa6d95b" />
+                <Library Name="#CAA Device Diagnosis" Namespace="DED" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="CAA Device Diagnosis, 3.5.21.0 (CAA Technical Workgroup)" />
+                <Library Name="#BreakpointLogging" Namespace="BPLog" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="Breakpoint Logging Functions, * (3S - Smart Software Solutions GmbH)" />
+                <Library Name="Standard, 3.5.18.0 (System)" Namespace="Standard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="false" LinkAllContent="false" />
+                <PlaceholderRedirections>
+                  <PlaceholderRedirection Placeholder="Standard" Redirection="Standard, 3.5.18.0 (System)" />
+                </PlaceholderRedirections>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>99074d67-4886-41df-8eda-fc4269194780</ObjectId>
+                  </data>
+                </addData>
+              </Libraries>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+              <ObjectId>26f81cb7-7a7b-4e0d-b781-333c7c0256f9</ObjectId>
+            </data>
+          </addData>
+        </resource>
+        <addData>
+          <data name="Device" handleUnknown="discard">
+            <Device xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="">
+              <DeviceType>
+                <DeviceIdentification>
+                  <Type>4096</Type>
+                  <Id>0000 0001</Id>
+                  <Version>3.5.21.40</Version>
+                </DeviceIdentification>
+                <Connector moduleType="256" interface="Common.PCI" connectorId="0">
+                  <HostParameterSet />
+                </Connector>
+                <Connector moduleType="769" interface="SafetyInterface" connectorId="1">
+                  <HostParameterSet />
+                </Connector>
+                <DeviceParameterSet />
+              </DeviceType>
+            </Device>
+          </data>
+          <data name="configurations" handleUnknown="discard">
+            <configurations />
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>bbacccaf-1d09-4dbe-ab71-de6f83225660</ObjectId>
+          </data>
+        </addData>
+      </configuration>
+    </configurations>
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/projectstructure" handleUnknown="discard">
+      <ProjectStructure>
+        <Object Name="PLCWinNT" ObjectId="bbacccaf-1d09-4dbe-ab71-de6f83225660">
+          <Object Name="Application" ObjectId="26f81cb7-7a7b-4e0d-b781-333c7c0256f9">
+            <Object Name="FB_Actuator" ObjectId="88cfdd50-5690-4ae2-9f25-4d832bcf91ab">
+              <Object Name="Activate" ObjectId="3c49169f-6316-4da3-919c-d12140bcc2ea" />
+              <Object Name="Deactivate" ObjectId="7cf54bec-c9b5-4909-8bd3-19bb86a11b90" />
+              <Object Name="Toggle" ObjectId="e48b8411-5c7e-4002-8e68-7ddbef13857f" />
+            </Object>
+            <Object Name="Library Manager" ObjectId="99074d67-4886-41df-8eda-fc4269194780" />
+            <Object Name="MainTask" ObjectId="73f87014-da5b-4359-91fe-d0dc9f719f71" />
+            <Object Name="FB_Valve" ObjectId="e4dd896d-af83-4479-ae7f-aa0124d83f87">
+              <Object Name="Activate" ObjectId="5a6878ca-e662-45bc-8d90-7e8110829197" />
+              <Object Name="Deactivate" ObjectId="617f44ea-a3bf-4ad2-ba08-6c472fbb78b2" />
+            </Object>
+            <Object Name="FB_Pump" ObjectId="ed1e8885-7adc-4fab-ac70-cf901961d73b">
+              <Object Name="Activate" ObjectId="16d3afab-6388-456e-992c-747b48f7d01d" />
+              <Object Name="Deactivate" ObjectId="2a7b6c25-1621-457a-bec5-844af4522bcd" />
+            </Object>
+            <Object Name="FB_Heater" ObjectId="d65dcd6d-a6d3-4fc5-ac6b-5519d514334a">
+              <Object Name="Activate" ObjectId="7876759d-d6e8-4352-90c5-7e279de4e6b6" />
+              <Object Name="Deactivate" ObjectId="028b3895-53ff-45e5-9065-a9a71dd58e7a" />
+            </Object>
+            <Object Name="PRG_Main" ObjectId="6fc64540-cf40-4592-b266-9ce9ddf56d06" />
+          </Object>
+        </Object>
+      </ProjectStructure>
+    </data>
+  </addData>
+</project>

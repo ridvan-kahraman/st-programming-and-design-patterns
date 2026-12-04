@@ -1,0 +1,717 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP21" creationDateTime="1970-01-01T00:00:00" />
+  <contentHeader name="02_alarm_management.project" modificationDateTime="1970-01-01T00:00:00">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation />
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous />
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="PLCWinNT">
+        <resource name="Application">
+          <task name="MainTask" interval="PT0.02S" priority="1">
+            <pouInstance name="PRG_Main" typeName="">
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+              </documentation>
+            </pouInstance>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/tasksettings" handleUnknown="implementation">
+                <TaskSettings KindOfTask="Cyclic" Interval="t#20ms" WithinSPSTimeSlicing="true">
+                  <Watchdog Enabled="false" TimeUnit="ms" Sensitivity="1" />
+                </TaskSettings>
+              </data>
+              <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                <ObjectId>47b2ea2f-8f90-4dc6-a776-0cb50c2ea35b</ObjectId>
+              </data>
+            </addData>
+          </task>
+          <globalVars name="GVL_Alarms" constant="true">
+            <variable name="c_uiAlarmCount">
+              <type>
+                <UINT />
+              </type>
+              <initialValue>
+                <simpleValue value="6" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Number Of Alarms In The Table</xhtml>
+              </documentation>
+            </variable>
+            <variable name="c_astAlarmTable">
+              <type>
+                <array>
+                  <dimension lower="1" upper="c_uiAlarmCount" />
+                  <baseType>
+                    <derived name="ST_AlarmDefinition" />
+                  </baseType>
+                </array>
+              </type>
+              <initialValue>
+                <arrayValue>
+                  <value>
+                    <structValue>
+                      <value member="sText">
+                        <simpleValue value="'Tank T100 Level High'" />
+                      </value>
+                      <value member="eClass">
+                        <simpleValue value="EN_AlarmClass.Warning" />
+                      </value>
+                      <value member="xLatching">
+                        <simpleValue value="FALSE" />
+                      </value>
+                    </structValue>
+                  </value>
+                  <value>
+                    <structValue>
+                      <value member="sText">
+                        <simpleValue value="'Tank T100 Level High High'" />
+                      </value>
+                      <value member="eClass">
+                        <simpleValue value="EN_AlarmClass.Fault" />
+                      </value>
+                      <value member="xLatching">
+                        <simpleValue value="TRUE" />
+                      </value>
+                    </structValue>
+                  </value>
+                  <value>
+                    <structValue>
+                      <value member="sText">
+                        <simpleValue value="'Feed Pump P101 Overload'" />
+                      </value>
+                      <value member="eClass">
+                        <simpleValue value="EN_AlarmClass.Fault" />
+                      </value>
+                      <value member="xLatching">
+                        <simpleValue value="TRUE" />
+                      </value>
+                    </structValue>
+                  </value>
+                  <value>
+                    <structValue>
+                      <value member="sText">
+                        <simpleValue value="'Inlet Filter F101 Dirty'" />
+                      </value>
+                      <value member="eClass">
+                        <simpleValue value="EN_AlarmClass.Info" />
+                      </value>
+                      <value member="xLatching">
+                        <simpleValue value="FALSE" />
+                      </value>
+                    </structValue>
+                  </value>
+                  <value>
+                    <structValue>
+                      <value member="sText">
+                        <simpleValue value="'Instrument Air Pressure Low'" />
+                      </value>
+                      <value member="eClass">
+                        <simpleValue value="EN_AlarmClass.Warning" />
+                      </value>
+                      <value member="xLatching">
+                        <simpleValue value="FALSE" />
+                      </value>
+                    </structValue>
+                  </value>
+                  <value>
+                    <structValue>
+                      <value member="sText">
+                        <simpleValue value="'Emergency Stop Pressed'" />
+                      </value>
+                      <value member="eClass">
+                        <simpleValue value="EN_AlarmClass.Fault" />
+                      </value>
+                      <value member="xLatching">
+                        <simpleValue value="TRUE" />
+                      </value>
+                    </structValue>
+                  </value>
+                </arrayValue>
+              </initialValue>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                <Attributes>
+                  <Attribute Name="qualified_only" Value="" />
+                </Attributes>
+              </data>
+              <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                <ObjectId>72540310-7c3e-47fe-8b40-c2ebd5f461db</ObjectId>
+              </data>
+            </addData>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Table Of The Filling Station</xhtml>
+            </documentation>
+          </globalVars>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/datatype" handleUnknown="implementation">
+              <dataType name="EN_AlarmClass">
+                <baseType>
+                  <enum>
+                    <values>
+                      <value name="Info" value="0" />
+                      <value name="Warning" value="1" />
+                      <value name="Fault" value="2" />
+                    </values>
+                  </enum>
+                </baseType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/enumvaluedocumentation" handleUnknown="implementation">
+                    <EnumValueDocumentation>
+                      <EnumValue>
+                        <Name>Info</Name>
+                        <Documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Message Only</xhtml>
+                        </Documentation>
+                      </EnumValue>
+                      <EnumValue>
+                        <Name>Warning</Name>
+                        <Documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Operator Should React</xhtml>
+                        </Documentation>
+                      </EnumValue>
+                      <EnumValue>
+                        <Name>Fault</Name>
+                        <Documentation>
+                          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Process Stopped</xhtml>
+                        </Documentation>
+                      </EnumValue>
+                    </EnumValueDocumentation>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                    <Attributes>
+                      <Attribute Name="qualified_only" Value="" />
+                      <Attribute Name="strict" Value="" />
+                    </Attributes>
+                  </data>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>0d07d0d3-5ae9-47f5-9270-cd8a53777963</ObjectId>
+                  </data>
+                </addData>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Priority Class</xhtml>
+                </documentation>
+              </dataType>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/datatype" handleUnknown="implementation">
+              <dataType name="ST_AlarmDefinition">
+                <baseType>
+                  <struct>
+                    <variable name="sText">
+                      <type>
+                        <string length="60" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Text</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="eClass">
+                      <type>
+                        <derived name="EN_AlarmClass" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Priority Class</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xLatching">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Stays Active Until Acknowledged</xhtml>
+                      </documentation>
+                    </variable>
+                  </struct>
+                </baseType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>26062177-64e5-487c-9918-a3c958dad140</ObjectId>
+                  </data>
+                </addData>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Static Data Of One Alarm</xhtml>
+                </documentation>
+              </dataType>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/datatype" handleUnknown="implementation">
+              <dataType name="ST_AlarmStatus">
+                <baseType>
+                  <struct>
+                    <variable name="xActive">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Active</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xUnacknowledged">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Waiting For Acknowledge</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="udiOccurrences">
+                      <type>
+                        <UDINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Number Of Times Raised</xhtml>
+                      </documentation>
+                    </variable>
+                  </struct>
+                </baseType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>e2633811-faba-4d20-9131-8097c516ec67</ObjectId>
+                  </data>
+                </addData>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Runtime Data Of One Alarm</xhtml>
+                </documentation>
+              </dataType>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="FB_AlarmManager" pouType="functionBlock">
+                <interface>
+                  <inputVars>
+                    <variable name="i_axConditions">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="GVL_Alarms.c_uiAlarmCount" />
+                          <baseType>
+                            <BOOL />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Conditions From The Process</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="i_xAcknowledge">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Acknowledge All (Rising Edge)</xhtml>
+                      </documentation>
+                    </variable>
+                  </inputVars>
+                  <outputVars>
+                    <variable name="o_astStatus">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="GVL_Alarms.c_uiAlarmCount" />
+                          <baseType>
+                            <derived name="ST_AlarmStatus" />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Status Per Alarm</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_auiActiveList">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="GVL_Alarms.c_uiAlarmCount" />
+                          <baseType>
+                            <UINT />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Active Alarm Numbers, Highest Class First</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_uiActiveCount">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Active Alarms</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_uiUnackedCount">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Unacknowledged Alarms</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_xFaultActive">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> At Least One Fault Active</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="o_xHorn">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Horn: New Warning Or Fault Not Yet Acknowledged</xhtml>
+                      </documentation>
+                    </variable>
+                  </outputVars>
+                  <localVars>
+                    <variable name="l_axLastConditions">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="GVL_Alarms.c_uiAlarmCount" />
+                          <baseType>
+                            <BOOL />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Conditions Of The Previous Cycle</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="l_rtAcknowledge">
+                      <type>
+                        <derived name="R_TRIG" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Acknowledge Edge</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="l_uiIndex">
+                      <type>
+                        <UINT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Loop Index</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="l_iClass">
+                      <type>
+                        <INT />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Class Loop Index</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Table With Latch, Acknowledge And Priority List</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+l_rtAcknowledge(CLK := i_xAcknowledge);
+
+// 1. Update Every Alarm From Its Condition
+FOR l_uiIndex := 1 TO GVL_Alarms.c_uiAlarmCount DO
+
+	// New Occurrence On The Rising Edge Of The Condition
+	IF i_axConditions[l_uiIndex] AND NOT l_axLastConditions[l_uiIndex] THEN
+
+		o_astStatus[l_uiIndex].xActive			:= TRUE;
+		o_astStatus[l_uiIndex].xUnacknowledged	:= TRUE;
+		o_astStatus[l_uiIndex].udiOccurrences	:= o_astStatus[l_uiIndex].udiOccurrences + 1;
+
+	END_IF
+
+	// Acknowledge Clears The Flag; A Latching Alarm Also Clears Once The Condition Is Gone
+	IF l_rtAcknowledge.Q THEN
+
+		o_astStatus[l_uiIndex].xUnacknowledged := FALSE;
+
+	END_IF
+
+	IF NOT i_axConditions[l_uiIndex] THEN
+
+		IF NOT GVL_Alarms.c_astAlarmTable[l_uiIndex].xLatching OR NOT o_astStatus[l_uiIndex].xUnacknowledged THEN
+
+			o_astStatus[l_uiIndex].xActive := FALSE;
+
+		END_IF
+
+	END_IF
+
+	l_axLastConditions[l_uiIndex] := i_axConditions[l_uiIndex];
+
+END_FOR
+
+// 2. Build The Active List: Faults First, Then Warnings, Then Info
+o_uiActiveCount		:= 0;
+o_uiUnackedCount	:= 0;
+o_xFaultActive		:= FALSE;
+o_xHorn				:= FALSE;
+
+FOR l_iClass := EN_AlarmClass.Fault TO EN_AlarmClass.Info BY -1 DO
+
+	FOR l_uiIndex := 1 TO GVL_Alarms.c_uiAlarmCount DO
+
+		IF o_astStatus[l_uiIndex].xActive AND (GVL_Alarms.c_astAlarmTable[l_uiIndex].eClass = l_iClass) THEN
+
+			o_uiActiveCount						:= o_uiActiveCount + 1;
+			o_auiActiveList[o_uiActiveCount]	:= l_uiIndex;
+
+		END_IF
+
+	END_FOR
+
+END_FOR
+
+// Clear The Unused Tail Of The List
+FOR l_uiIndex := o_uiActiveCount + 1 TO GVL_Alarms.c_uiAlarmCount DO
+
+	o_auiActiveList[l_uiIndex] := 0;
+
+END_FOR
+
+// 3. Summary Outputs
+FOR l_uiIndex := 1 TO GVL_Alarms.c_uiAlarmCount DO
+
+	IF o_astStatus[l_uiIndex].xUnacknowledged THEN
+
+		o_uiUnackedCount := o_uiUnackedCount + 1;
+
+		IF GVL_Alarms.c_astAlarmTable[l_uiIndex].eClass &lt;&gt; EN_AlarmClass.Info THEN
+
+			o_xHorn := TRUE;
+
+		END_IF
+
+	END_IF
+
+	IF o_astStatus[l_uiIndex].xActive AND (GVL_Alarms.c_astAlarmTable[l_uiIndex].eClass = EN_AlarmClass.Fault) THEN
+
+		o_xFaultActive := TRUE;
+
+	END_IF
+
+END_FOR
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>e5b1b941-457b-48d2-b9ad-fdf7f3699e5e</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+              <pou name="PRG_Main" pouType="program">
+                <interface>
+                  <localVars>
+                    <variable name="fbAlarms">
+                      <type>
+                        <derived name="FB_AlarmManager" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Station Alarm Manager</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="rLevel">
+                      <type>
+                        <REAL />
+                      </type>
+                      <initialValue>
+                        <simpleValue value="50" />
+                      </initialValue>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Tank T100 Level (%)</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xPumpOverload">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> P101 Overload Relay Tripped</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xFilterDirty">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> F101 Differential Pressure Switch</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="rAirPressure">
+                      <type>
+                        <REAL />
+                      </type>
+                      <initialValue>
+                        <simpleValue value="6" />
+                      </initialValue>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Instrument Air Pressure (bar)</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xEmergencyStop">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Emergency Stop Pressed</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="xAcknowledge">
+                      <type>
+                        <BOOL />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Operator Acknowledge</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="axConditions">
+                      <type>
+                        <array>
+                          <dimension lower="1" upper="GVL_Alarms.c_uiAlarmCount" />
+                          <baseType>
+                            <BOOL />
+                          </baseType>
+                        </array>
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarm Conditions</xhtml>
+                      </documentation>
+                    </variable>
+                    <variable name="sTopAlarm">
+                      <type>
+                        <string length="60" />
+                      </type>
+                      <documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Text Of The Highest Priority Active Alarm</xhtml>
+                      </documentation>
+                    </variable>
+                  </localVars>
+                  <documentation>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml"> Main Program</xhtml>
+                  </documentation>
+                </interface>
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">
+// Alarm Conditions, In The Order Of The Alarm Table
+axConditions[1] := rLevel &gt;= 85;
+axConditions[2] := rLevel &gt;= 95;
+axConditions[3] := xPumpOverload;
+axConditions[4] := xFilterDirty;
+axConditions[5] := rAirPressure &lt; 4;
+axConditions[6] := xEmergencyStop;
+
+fbAlarms(
+	i_axConditions	:= axConditions,
+	i_xAcknowledge	:= xAcknowledge);
+
+IF fbAlarms.o_uiActiveCount &gt; 0 THEN
+
+	sTopAlarm := GVL_Alarms.c_astAlarmTable[fbAlarms.o_auiActiveList[1]].sText;
+
+ELSE
+
+	sTopAlarm := '';
+
+END_IF
+</xhtml>
+                  </ST>
+                </body>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>42913c4b-fea1-4389-b875-5ca044ee5743</ObjectId>
+                  </data>
+                </addData>
+              </pou>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/libraries" handleUnknown="implementation">
+              <Libraries>
+                <Library Name="#IoStandard" Namespace="IoStandard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="true" DefaultResolution="IoStandard, 3.5.17.0 (System)" />
+                <Library Name="#3SLicense" Namespace="_3S_LICENSE" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="3SLicense, 0.0.0.0 (CODESYS)" ResolverGuid="97c3b452-d9fa-4ac2-9d0c-3d420aa6d95b" />
+                <Library Name="#CAA Device Diagnosis" Namespace="DED" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="CAA Device Diagnosis, 3.5.21.0 (CAA Technical Workgroup)" />
+                <Library Name="#BreakpointLogging" Namespace="BPLog" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="Breakpoint Logging Functions, * (3S - Smart Software Solutions GmbH)" />
+                <Library Name="Standard, 3.5.18.0 (System)" Namespace="Standard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="false" LinkAllContent="false" />
+                <PlaceholderRedirections>
+                  <PlaceholderRedirection Placeholder="Standard" Redirection="Standard, 3.5.18.0 (System)" />
+                </PlaceholderRedirections>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                    <ObjectId>99074d67-4886-41df-8eda-fc4269194780</ObjectId>
+                  </data>
+                </addData>
+              </Libraries>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+              <ObjectId>26f81cb7-7a7b-4e0d-b781-333c7c0256f9</ObjectId>
+            </data>
+          </addData>
+        </resource>
+        <addData>
+          <data name="Device" handleUnknown="discard">
+            <Device xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="">
+              <DeviceType>
+                <DeviceIdentification>
+                  <Type>4096</Type>
+                  <Id>0000 0001</Id>
+                  <Version>3.5.21.40</Version>
+                </DeviceIdentification>
+                <Connector moduleType="256" interface="Common.PCI" connectorId="0">
+                  <HostParameterSet />
+                </Connector>
+                <Connector moduleType="769" interface="SafetyInterface" connectorId="1">
+                  <HostParameterSet />
+                </Connector>
+                <DeviceParameterSet />
+              </DeviceType>
+            </Device>
+          </data>
+          <data name="configurations" handleUnknown="discard">
+            <configurations />
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>bbacccaf-1d09-4dbe-ab71-de6f83225660</ObjectId>
+          </data>
+        </addData>
+      </configuration>
+    </configurations>
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/projectstructure" handleUnknown="discard">
+      <ProjectStructure>
+        <Object Name="PLCWinNT" ObjectId="bbacccaf-1d09-4dbe-ab71-de6f83225660">
+          <Object Name="Application" ObjectId="26f81cb7-7a7b-4e0d-b781-333c7c0256f9">
+            <Object Name="EN_AlarmClass" ObjectId="0d07d0d3-5ae9-47f5-9270-cd8a53777963" />
+            <Object Name="ST_AlarmDefinition" ObjectId="26062177-64e5-487c-9918-a3c958dad140" />
+            <Object Name="Library Manager" ObjectId="99074d67-4886-41df-8eda-fc4269194780" />
+            <Object Name="MainTask" ObjectId="47b2ea2f-8f90-4dc6-a776-0cb50c2ea35b" />
+            <Object Name="ST_AlarmStatus" ObjectId="e2633811-faba-4d20-9131-8097c516ec67" />
+            <Object Name="GVL_Alarms" ObjectId="72540310-7c3e-47fe-8b40-c2ebd5f461db" />
+            <Object Name="FB_AlarmManager" ObjectId="e5b1b941-457b-48d2-b9ad-fdf7f3699e5e" />
+            <Object Name="PRG_Main" ObjectId="42913c4b-fea1-4389-b875-5ca044ee5743" />
+          </Object>
+        </Object>
+      </ProjectStructure>
+    </data>
+  </addData>
+</project>
